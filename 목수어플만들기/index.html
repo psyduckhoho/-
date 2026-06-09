@@ -1,0 +1,1971 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>현장 안전 지킴멍</title>
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700&display=swap" rel="stylesheet" />
+  <style>
+    /* ─── CSS 변수 ─────────────────────────────────────── */
+    :root {
+      --bg-base:   #FDF6ED;
+      --bg-card:   #FFFFFF;
+      --bg-input:  #F5EAD8;
+      --accent:    #E8890C;
+      --accent-dim:#C4720A;
+      --danger:    #D64040;
+      --safe:      #2D8A4E;
+      --info:      #2563EB;
+      --warn:      #D97706;
+      --text-main: #2D1B00;
+      --text-sub:  #7A5C3A;
+      --border:    #D4B896;
+      --radius:    16px;
+    }
+
+    /* ─── 리셋 & 기본 ──────────────────────────────────── */
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body {
+      height: 100%;
+      background: var(--bg-base);
+      background-image:
+        repeating-linear-gradient(
+          168deg,
+          transparent 0px, transparent 7px,
+          rgba(180,130,80,0.035) 7px, rgba(180,130,80,0.035) 8px
+        );
+      color: var(--text-main);
+      font-family: 'Noto Sans KR', sans-serif;
+      font-size: 16px;
+      -webkit-tap-highlight-color: transparent;
+    }
+    button { cursor: pointer; border: none; background: none; font-family: inherit; }
+    input, textarea { font-family: inherit; }
+    img { display: block; max-width: 100%; }
+
+    /* ─── 앱 컨테이너 ──────────────────────────────────── */
+    .app {
+      max-width: 480px;
+      min-height: 100vh;
+      margin: 0 auto;
+      position: relative;
+      overflow-x: hidden;
+    }
+
+    /* ─── 페이지 공통 ──────────────────────────────────── */
+    .page {
+      display: none;
+      min-height: 100vh;
+      padding-bottom: 80px;
+    }
+    .page.active { display: block; }
+
+    /* ─── 상단 헤더 ────────────────────────────────────── */
+    .header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 20px 20px 12px;
+      position: sticky;
+      top: 0;
+      background: var(--bg-base);
+      z-index: 10;
+      border-bottom: 1px solid var(--border);
+    }
+    .header-title {
+      font-size: 22px;
+      font-weight: 700;
+      color: var(--text-main);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .header-title .icon { font-size: 24px; }
+    .header-sub {
+      font-size: 18px;
+      font-weight: 700;
+    }
+    .btn-back {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      color: var(--accent);
+      font-size: 16px;
+      font-weight: 500;
+      padding: 8px 0;
+      min-width: 44px;
+      min-height: 44px;
+    }
+    .btn-settings {
+      width: 44px;
+      height: 44px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--text-sub);
+      font-size: 20px;
+      border-radius: 50%;
+      transition: background 0.15s;
+    }
+    .btn-settings:active { background: var(--bg-card); }
+
+    /* ─── 스크롤 영역 ──────────────────────────────────── */
+    .scroll-area {
+      padding: 16px 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    /* ─── 날씨 위젯 ────────────────────────────────────── */
+    .weather-widget {
+      background: var(--bg-card);
+      border: 1.5px solid var(--accent);
+      border-radius: var(--radius);
+      padding: 16px 20px;
+      display: flex;
+      align-items: center;
+      gap: 16px;
+    }
+    .weather-icon { font-size: 40px; line-height: 1; }
+    .weather-info { flex: 1; }
+    .weather-temp {
+      font-size: 28px;
+      font-weight: 700;
+      color: var(--accent);
+      line-height: 1.1;
+    }
+    .weather-desc {
+      font-size: 14px;
+      color: var(--text-sub);
+      margin-top: 2px;
+    }
+    .weather-location {
+      font-size: 13px;
+      color: var(--text-sub);
+      margin-top: 2px;
+    }
+    .weather-badge {
+      background: rgba(245,166,35,0.15);
+      border: 1px solid var(--accent);
+      border-radius: 8px;
+      padding: 6px 10px;
+      font-size: 12px;
+      color: var(--accent);
+      font-weight: 500;
+      text-align: center;
+      line-height: 1.4;
+    }
+
+    /* ─── 섹션 타이틀 ──────────────────────────────────── */
+    .section-label {
+      font-size: 14px;
+      font-weight: 700;
+      color: var(--text-sub);
+      letter-spacing: 0.5px;
+      text-transform: uppercase;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .section-label::after {
+      content: '';
+      flex: 1;
+      height: 1px;
+      background: var(--border);
+    }
+
+    /* ─── 프로젝트 카드 ────────────────────────────────── */
+    .project-card {
+      background: var(--bg-card);
+      border-radius: var(--radius);
+      padding: 18px 18px 18px 22px;
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      position: relative;
+      overflow: hidden;
+      transition: background 0.15s;
+      width: 100%;
+      text-align: left;
+    }
+    .project-card::before {
+      content: '';
+      position: absolute;
+      left: 0; top: 0; bottom: 0;
+      width: 4px;
+      background: var(--accent);
+      border-radius: 4px 0 0 4px;
+    }
+    .project-card:active { background: #EDE0CF; }
+    .project-card-icon {
+      font-size: 28px;
+      flex-shrink: 0;
+    }
+    .project-card-body { flex: 1; min-width: 0; }
+    .project-card-name {
+      font-size: 16px;
+      font-weight: 700;
+      color: var(--text-main);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .project-card-meta {
+      font-size: 13px;
+      color: var(--text-sub);
+      margin-top: 3px;
+    }
+    .project-card-arrow {
+      color: var(--text-sub);
+      font-size: 18px;
+      flex-shrink: 0;
+    }
+
+    /* ─── 새 프로젝트 버튼 ─────────────────────────────── */
+    .btn-add-project {
+      width: 100%;
+      height: 60px;
+      background: transparent;
+      border: 2px dashed var(--border);
+      border-radius: var(--radius);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      color: var(--text-sub);
+      font-size: 16px;
+      font-weight: 500;
+      transition: border-color 0.15s, color 0.15s;
+    }
+    .btn-add-project:active {
+      border-color: var(--accent);
+      color: var(--accent);
+    }
+    .btn-add-project .plus { font-size: 22px; font-weight: 300; }
+
+    /* ─── 모달 ─────────────────────────────────────────── */
+    .modal-overlay {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(0,0,0,0.7);
+      z-index: 100;
+      align-items: flex-end;
+      justify-content: center;
+    }
+    .modal-overlay.open { display: flex; }
+    .modal-sheet {
+      background: var(--bg-card);
+      border-radius: 24px 24px 0 0;
+      width: 100%;
+      max-width: 480px;
+      padding: 24px 24px 40px;
+      animation: slideUp 0.25s ease;
+    }
+    @keyframes slideUp {
+      from { transform: translateY(100%); opacity: 0; }
+      to   { transform: translateY(0);   opacity: 1; }
+    }
+    .modal-title {
+      font-size: 20px;
+      font-weight: 700;
+      margin-bottom: 20px;
+      text-align: center;
+    }
+    .modal-drag {
+      width: 40px;
+      height: 4px;
+      background: var(--border);
+      border-radius: 2px;
+      margin: 0 auto 20px;
+    }
+    .form-group { display: flex; flex-direction: column; gap: 8px; margin-bottom: 16px; }
+    .form-label { font-size: 14px; font-weight: 500; color: var(--text-sub); }
+    .form-input {
+      background: var(--bg-input);
+      border: 1.5px solid var(--border);
+      border-radius: 12px;
+      padding: 14px 16px;
+      color: var(--text-main);
+      font-size: 16px;
+      outline: none;
+      transition: border-color 0.15s;
+    }
+    .form-input:focus { border-color: var(--accent); }
+    .form-input::placeholder { color: var(--text-sub); }
+
+    /* ─── 버튼 시스템 ──────────────────────────────────── */
+    .btn-primary {
+      width: 100%;
+      height: 60px;
+      background: var(--accent);
+      color: #FFFFFF;
+      font-size: 18px;
+      font-weight: 700;
+      border-radius: var(--radius);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      transition: background 0.15s, transform 0.1s;
+    }
+    .btn-primary:active {
+      background: var(--accent-dim);
+      transform: scale(0.98);
+    }
+    .btn-primary:disabled {
+      background: var(--border);
+      color: var(--text-sub);
+      pointer-events: none;
+    }
+    .btn-secondary {
+      width: 100%;
+      height: 52px;
+      background: var(--bg-input);
+      color: var(--text-main);
+      font-size: 16px;
+      font-weight: 500;
+      border-radius: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      transition: background 0.15s;
+    }
+    .btn-secondary:active { background: #EDE0CF; }
+    .btn-ghost {
+      height: 44px;
+      color: var(--text-sub);
+      font-size: 15px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+    }
+
+    /* ─── 분석 화면 — 작업 입력 ────────────────────────── */
+    .task-input {
+      background: var(--bg-input);
+      border: 1.5px solid var(--border);
+      border-radius: var(--radius);
+      padding: 14px 16px;
+      color: var(--text-main);
+      font-size: 16px;
+      min-height: 100px;
+      resize: none;
+      outline: none;
+      width: 100%;
+      line-height: 1.6;
+      transition: border-color 0.15s;
+    }
+    .task-input:focus { border-color: var(--accent); }
+    .task-input::placeholder { color: var(--text-sub); }
+
+    /* ─── 장비 선택 그리드 ─────────────────────────────── */
+    .equipment-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+    }
+    .equipment-item {
+      background: var(--bg-card);
+      border: 1.5px solid var(--border);
+      border-radius: 12px;
+      padding: 12px 8px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 6px;
+      cursor: pointer;
+      transition: border-color 0.15s, background 0.15s;
+      user-select: none;
+    }
+    .equipment-item .eq-icon { font-size: 24px; }
+    .equipment-item .eq-name {
+      font-size: 13px;
+      font-weight: 500;
+      color: var(--text-sub);
+      text-align: center;
+      line-height: 1.2;
+    }
+    .equipment-item.selected {
+      border-color: var(--accent);
+      background: rgba(245,166,35,0.1);
+    }
+    .equipment-item.selected .eq-name { color: var(--accent); }
+
+    /* ─── 업로드 영역 ──────────────────────────────────── */
+    .upload-zone {
+      background: var(--bg-card);
+      border: 2px dashed var(--border);
+      border-radius: var(--radius);
+      padding: 24px 16px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      cursor: pointer;
+      transition: border-color 0.15s, background 0.15s;
+      position: relative;
+      overflow: hidden;
+      min-height: 120px;
+    }
+    .upload-zone:active {
+      border-color: var(--accent);
+      background: rgba(245,166,35,0.05);
+    }
+    .upload-zone.has-image {
+      border-color: var(--safe);
+      border-style: solid;
+    }
+    .upload-zone input[type="file"] {
+      position: absolute;
+      inset: 0;
+      opacity: 0;
+      cursor: pointer;
+      font-size: 0;
+    }
+    .upload-icon { font-size: 36px; }
+    .upload-text { font-size: 15px; color: var(--text-sub); font-weight: 500; text-align: center; }
+    .upload-sub { font-size: 12px; color: var(--text-sub); opacity: 0.7; }
+    .upload-preview {
+      width: 100%;
+      height: 180px;
+      object-fit: cover;
+      border-radius: 10px;
+    }
+    .upload-check {
+      position: absolute;
+      top: 10px;
+      right: 10px;
+      background: var(--safe);
+      color: white;
+      border-radius: 50%;
+      width: 28px;
+      height: 28px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 16px;
+    }
+
+    /* ─── 결과 카드 ────────────────────────────────────── */
+    .result-section {
+      display: none;
+      flex-direction: column;
+      gap: 12px;
+    }
+    .result-section.visible { display: flex; }
+    .result-divider {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-size: 13px;
+      color: var(--text-sub);
+      font-weight: 700;
+      letter-spacing: 1px;
+    }
+    .result-divider::before, .result-divider::after {
+      content: '';
+      flex: 1;
+      height: 1px;
+      background: var(--border);
+    }
+    .result-card {
+      background: var(--bg-card);
+      border-radius: var(--radius);
+      padding: 16px 18px 16px 22px;
+      position: relative;
+      overflow: hidden;
+    }
+    .result-card::before {
+      content: '';
+      position: absolute;
+      left: 0; top: 0; bottom: 0;
+      width: 6px;
+    }
+    .result-card.danger::before  { background: var(--danger); }
+    .result-card.warn::before    { background: var(--warn); }
+    .result-card.safe::before    { background: var(--safe); }
+    .result-card.info::before    { background: var(--info); }
+    .result-card.wood::before    { background: #7B5E2A; }
+    .result-card-header {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+    .result-card-icon { font-size: 20px; }
+    .result-card-title {
+      font-size: 15px;
+      font-weight: 700;
+    }
+    .result-card.danger .result-card-title { color: var(--danger); }
+    .result-card.warn   .result-card-title { color: var(--warn); }
+    .result-card.safe   .result-card-title { color: var(--safe); }
+    .result-card.info   .result-card-title { color: var(--info); }
+    .result-card.wood   .result-card-title { color: #7B5E2A; }
+    .result-card-body {
+      font-size: 15px;
+      color: var(--text-main);
+      line-height: 1.7;
+    }
+    .result-card-body li {
+      list-style: none;
+      padding: 3px 0;
+      padding-left: 14px;
+      position: relative;
+    }
+    .result-card-body li::before {
+      content: '·';
+      position: absolute;
+      left: 0;
+      color: var(--text-sub);
+      font-weight: 700;
+    }
+
+    /* ─── 저장 버튼 영역 ───────────────────────────────── */
+    .save-area {
+      display: none;
+      gap: 10px;
+    }
+    .save-area.visible { display: flex; flex-direction: column; }
+
+    /* ─── 로딩 오버레이 ────────────────────────────────── */
+    .loading-overlay {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(26,26,26,0.92);
+      z-index: 200;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 24px;
+    }
+    .loading-overlay.active { display: flex; }
+    .spinner {
+      width: 60px;
+      height: 60px;
+      border: 4px solid var(--border);
+      border-top-color: var(--accent);
+      border-radius: 50%;
+      animation: spin 0.8s linear infinite;
+    }
+    @keyframes spin { to { transform: rotate(360deg); } }
+    .loading-text {
+      font-size: 18px;
+      font-weight: 700;
+      color: var(--accent);
+      letter-spacing: 0.5px;
+    }
+    .loading-sub {
+      font-size: 14px;
+      color: var(--text-sub);
+      text-align: center;
+    }
+
+    /* ─── 설정 바 (API 키) ─────────────────────────────── */
+    .settings-bar {
+      position: fixed;
+      bottom: 0;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 100%;
+      max-width: 480px;
+      background: var(--bg-card);
+      border-top: 1px solid var(--border);
+      z-index: 50;
+    }
+    .settings-tab {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      padding: 12px;
+      color: var(--text-sub);
+      font-size: 14px;
+      font-weight: 500;
+      width: 100%;
+      transition: color 0.15s;
+    }
+    .settings-tab:active { color: var(--accent); }
+    .settings-tab .dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--danger);
+      transition: background 0.2s;
+    }
+    .settings-tab .dot.ok { background: var(--safe); }
+    .settings-panel {
+      display: none;
+      padding: 12px 20px 20px;
+      gap: 10px;
+      flex-direction: column;
+    }
+    .settings-panel.open { display: flex; }
+    .settings-row {
+      display: flex;
+      gap: 10px;
+    }
+    .settings-input {
+      flex: 1;
+      background: var(--bg-input);
+      border: 1.5px solid var(--border);
+      border-radius: 10px;
+      padding: 12px 14px;
+      color: var(--text-main);
+      font-size: 14px;
+      outline: none;
+    }
+    .settings-input:focus { border-color: var(--accent); }
+    .settings-input::placeholder { color: var(--text-sub); }
+    .btn-save-key {
+      background: var(--accent);
+      color: #FFFFFF;
+      font-size: 14px;
+      font-weight: 700;
+      padding: 12px 16px;
+      border-radius: 10px;
+      white-space: nowrap;
+    }
+    .settings-hint { font-size: 12px; color: var(--text-sub); }
+
+    /* ─── 토스트 메시지 ────────────────────────────────── */
+    .toast {
+      position: fixed;
+      bottom: 80px;
+      left: 50%;
+      transform: translateX(-50%) translateY(20px);
+      background: #2D1B00;
+      color: #FDF6ED;
+      padding: 12px 20px;
+      border-radius: 100px;
+      font-size: 14px;
+      font-weight: 500;
+      z-index: 300;
+      opacity: 0;
+      transition: opacity 0.2s, transform 0.2s;
+      white-space: nowrap;
+      pointer-events: none;
+    }
+    .toast.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+
+    /* ─── 빈 상태 ──────────────────────────────────────── */
+    .empty-state {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 40px 20px;
+      gap: 12px;
+      color: var(--text-sub);
+    }
+    .empty-state .empty-icon { font-size: 48px; }
+    .empty-state .empty-text { font-size: 16px; font-weight: 500; text-align: center; }
+    .empty-state .empty-sub  { font-size: 14px; text-align: center; line-height: 1.6; }
+
+    /* ─── 비밀번호 게이트 ─────────────────────────────── */
+    .gate-overlay {
+      position: fixed;
+      inset: 0;
+      background: var(--bg-base);
+      background-image:
+        repeating-linear-gradient(
+          168deg,
+          transparent 0px, transparent 7px,
+          rgba(180,130,80,0.035) 7px, rgba(180,130,80,0.035) 8px
+        );
+      z-index: 2000;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 24px;
+    }
+    .gate-overlay.hidden { display: none; }
+    .gate-card {
+      background: #FFFFFF;
+      border-radius: 28px;
+      padding: 36px 28px 32px;
+      width: 100%;
+      max-width: 360px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 12px;
+      box-shadow: 0 4px 32px rgba(180,130,80,0.18);
+      border: 1.5px solid var(--border);
+    }
+    @keyframes shake {
+      0%,100% { transform: translateX(0); }
+      15%     { transform: translateX(-10px); }
+      35%     { transform: translateX(10px); }
+      55%     { transform: translateX(-7px); }
+      75%     { transform: translateX(7px); }
+    }
+    .gate-card.shake { animation: shake 0.5s ease; }
+    .gate-app-name {
+      font-size: 20px;
+      font-weight: 700;
+      color: var(--text-main);
+      margin-top: 4px;
+    }
+    .gate-sub {
+      font-size: 14px;
+      color: var(--text-sub);
+      text-align: center;
+      line-height: 1.5;
+    }
+    .gate-input {
+      width: 100%;
+      background: var(--bg-input);
+      border: 1.5px solid var(--border);
+      border-radius: 14px;
+      padding: 16px 18px;
+      font-size: 17px;
+      color: var(--text-main);
+      text-align: center;
+      letter-spacing: 3px;
+      outline: none;
+      font-family: inherit;
+      margin-top: 8px;
+      transition: border-color 0.15s;
+    }
+    .gate-input:focus { border-color: var(--accent); }
+    .gate-input::placeholder { letter-spacing: 0; font-size: 14px; }
+    .gate-btn {
+      width: 100%;
+      height: 58px;
+      background: var(--accent);
+      color: #FFFFFF;
+      font-size: 17px;
+      font-weight: 700;
+      border-radius: 14px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      transition: background 0.15s, transform 0.1s;
+    }
+    .gate-btn:active { background: var(--accent-dim); transform: scale(0.98); }
+    .gate-error {
+      font-size: 13px;
+      color: var(--danger);
+      font-weight: 500;
+      display: none;
+      text-align: center;
+    }
+
+    /* ─── 마스코트 웰컴 배너 ──────────────────────────── */
+    .mascot-welcome {
+      background: linear-gradient(135deg, #FFF8E8 0%, #FFE9B0 100%);
+      border: 1.5px solid var(--accent);
+      border-radius: 20px;
+      padding: 16px 20px;
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      box-shadow: 0 2px 12px rgba(232,137,12,0.12);
+    }
+    .mascot-text { flex: 1; }
+    .mascot-name {
+      font-size: 18px;
+      font-weight: 700;
+      color: var(--text-main);
+    }
+    .mascot-msg {
+      font-size: 13px;
+      color: var(--text-sub);
+      margin-top: 3px;
+      line-height: 1.5;
+    }
+
+    /* ─── 헤더 마스코트 아이콘 ────────────────────────── */
+    .mascot-icon { flex-shrink: 0; display: block; }
+
+    /* ─── 카드에 나무결 그림자 ────────────────────────── */
+    .project-card, .result-card, .weather-widget {
+      box-shadow: 0 1px 6px rgba(180,130,80,0.10);
+    }
+    .weather-widget { background: linear-gradient(135deg, #FFFBF0, #FFF0CC); }
+
+    /* ─── 반응형 ───────────────────────────────────────── */
+    @media (min-width: 480px) {
+      .app { border-left: 1px solid var(--border); border-right: 1px solid var(--border); }
+    }
+
+    /* ─── 랭킹 리더보드 ──────────────────────────────── */
+    .leaderboard-wrap {
+      background: var(--bg-card);
+      border-radius: var(--radius);
+      overflow: hidden;
+      box-shadow: 0 1px 6px rgba(180,130,80,0.10);
+    }
+    .rank-item {
+      display: flex;
+      align-items: center;
+      padding: 14px 16px;
+      gap: 12px;
+      border-bottom: 1px solid var(--border);
+    }
+    .rank-item:last-child { border-bottom: none; }
+    .rank-item.rank-me { background: rgba(232,137,12,0.06); }
+    .rank-num { font-size: 22px; width: 34px; text-align: center; flex-shrink: 0; }
+    .rank-name { flex: 1; }
+    .rank-name strong { font-size: 15px; font-weight: 700; color: var(--text-main); }
+    .rank-name .rank-me-badge { color: var(--accent); font-size: 11px; font-weight: 500; margin-left: 4px; }
+    .rank-name small { font-size: 12px; color: var(--text-sub); display: block; margin-top: 2px; }
+    .rank-score { font-size: 16px; font-weight: 700; color: var(--accent); flex-shrink: 0; }
+    .leaderboard-loading {
+      padding: 28px 16px;
+      text-align: center;
+      color: var(--text-sub);
+      font-size: 14px;
+    }
+    .lb-my-rank {
+      background: rgba(232,137,12,0.08);
+      border-top: 1px solid var(--border);
+      padding: 10px 16px;
+      text-align: center;
+      font-size: 13px;
+      color: var(--text-sub);
+    }
+
+    /* ─── 건의사항 ──────────────────────────────────── */
+    .suggestion-card {
+      background: var(--bg-card);
+      border-radius: var(--radius);
+      padding: 18px;
+      box-shadow: 0 1px 6px rgba(180,130,80,0.10);
+    }
+    .suggestion-desc {
+      font-size: 13px;
+      color: var(--text-sub);
+      margin-bottom: 12px;
+      line-height: 1.5;
+    }
+    .suggestion-textarea {
+      width: 100%;
+      min-height: 90px;
+      background: var(--bg-input);
+      border: 1.5px solid var(--border);
+      border-radius: 12px;
+      padding: 12px 14px;
+      font-size: 15px;
+      color: var(--text-main);
+      resize: none;
+      font-family: inherit;
+      line-height: 1.5;
+      transition: border-color 0.15s;
+    }
+    .suggestion-textarea:focus { outline: none; border-color: var(--accent); }
+    .suggestion-textarea::placeholder { color: var(--text-sub); font-size: 14px; }
+    .suggestion-row {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin-top: 10px;
+    }
+    .suggestion-name {
+      flex: 1;
+      background: var(--bg-input);
+      border: 1.5px solid var(--border);
+      border-radius: 10px;
+      padding: 10px 12px;
+      font-size: 14px;
+      color: var(--text-sub);
+    }
+    .btn-suggestion {
+      background: var(--accent);
+      color: #fff;
+      font-size: 15px;
+      font-weight: 700;
+      border-radius: 12px;
+      padding: 10px 20px;
+      height: 46px;
+      white-space: nowrap;
+      transition: background 0.15s, transform 0.1s;
+    }
+    .btn-suggestion:active { background: var(--accent-dim); transform: scale(0.97); }
+  </style>
+</head>
+<body>
+
+<div class="app">
+
+  <!-- ═══════════════════════════════════════════════════
+       비밀번호 게이트
+  ═══════════════════════════════════════════════════ -->
+  <div id="gate" class="gate-overlay">
+    <div class="gate-card" id="gateCard">
+      <svg width="90" height="90" viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg">
+        <ellipse cx="22" cy="50" rx="13" ry="19" fill="#B8743A" transform="rotate(-12 22 50)"/>
+        <ellipse cx="78" cy="50" rx="13" ry="19" fill="#B8743A" transform="rotate(12 78 50)"/>
+        <ellipse cx="22" cy="52" rx="7.5" ry="13" fill="#E8A07A" transform="rotate(-12 22 52)"/>
+        <ellipse cx="78" cy="52" rx="7.5" ry="13" fill="#E8A07A" transform="rotate(12 78 52)"/>
+        <circle cx="50" cy="58" r="29" fill="#DCA050"/>
+        <ellipse cx="50" cy="67" rx="17" ry="13" fill="#F0C888"/>
+        <circle cx="38" cy="53" r="5.5" fill="#2D1B00"/>
+        <circle cx="62" cy="53" r="5.5" fill="#2D1B00"/>
+        <circle cx="40" cy="51" r="2.2" fill="white"/>
+        <circle cx="64" cy="51" r="2.2" fill="white"/>
+        <ellipse cx="50" cy="64" rx="5.5" ry="4" fill="#2D1B00"/>
+        <path d="M43 71 Q50 77 57 71" stroke="#2D1B00" stroke-width="2.5" fill="none" stroke-linecap="round"/>
+        <ellipse cx="50" cy="75" rx="5.5" ry="4.5" fill="#F4607A"/>
+        <path d="M50 72 L50 79" stroke="#D03050" stroke-width="1.5" stroke-linecap="round"/>
+        <path d="M17 52 Q17 26 50 24 Q83 26 83 52 Z" fill="#F5A623"/>
+        <rect x="14" y="49" width="72" height="9" rx="4.5" fill="#E8890C"/>
+        <path d="M23 41 Q36 29 50 27" stroke="rgba(255,255,255,0.55)" stroke-width="3.5" stroke-linecap="round" fill="none"/>
+        <line x1="34" y1="36" x2="32" y2="49" stroke="#CC7700" stroke-width="1.8" opacity="0.5"/>
+        <line x1="50" y1="33" x2="50" y2="49" stroke="#CC7700" stroke-width="1.8" opacity="0.5"/>
+        <line x1="66" y1="36" x2="68" y2="49" stroke="#CC7700" stroke-width="1.8" opacity="0.5"/>
+        <rect x="43" y="56" width="14" height="7" rx="2.5" fill="#CC7700"/>
+      </svg>
+      <div class="gate-app-name">현장 안전 지킴멍</div>
+      <div class="gate-sub">안전 관리자 전용 앱입니다.<br>비밀번호를 입력해주세요.</div>
+      <input
+        type="password"
+        id="gateInput"
+        class="gate-input"
+        placeholder="비밀번호 입력"
+        onkeydown="if(event.key==='Enter') checkPassword()"
+        autocomplete="off"
+      />
+      <button class="gate-btn" onclick="checkPassword()">🔓 입장하기</button>
+      <div class="gate-error" id="gateError">❌ 비밀번호가 틀렸습니다</div>
+    </div>
+  </div>
+
+  <!-- ═══════════════════════════════════════════════════
+       닉네임 게이트 (최초 1회)
+  ═══════════════════════════════════════════════════ -->
+  <div id="nicknameGate" class="gate-overlay hidden">
+    <div class="gate-card">
+      <svg width="90" height="90" viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg">
+        <ellipse cx="22" cy="50" rx="13" ry="19" fill="#B8743A" transform="rotate(-12 22 50)"/>
+        <ellipse cx="78" cy="50" rx="13" ry="19" fill="#B8743A" transform="rotate(12 78 50)"/>
+        <ellipse cx="22" cy="52" rx="7.5" ry="13" fill="#E8A07A" transform="rotate(-12 22 52)"/>
+        <ellipse cx="78" cy="52" rx="7.5" ry="13" fill="#E8A07A" transform="rotate(12 78 52)"/>
+        <circle cx="50" cy="58" r="29" fill="#DCA050"/>
+        <ellipse cx="50" cy="67" rx="17" ry="13" fill="#F0C888"/>
+        <circle cx="38" cy="53" r="5.5" fill="#2D1B00"/>
+        <circle cx="62" cy="53" r="5.5" fill="#2D1B00"/>
+        <circle cx="40" cy="51" r="2.2" fill="white"/>
+        <circle cx="64" cy="51" r="2.2" fill="white"/>
+        <ellipse cx="50" cy="64" rx="5.5" ry="4" fill="#2D1B00"/>
+        <path d="M43 71 Q50 77 57 71" stroke="#2D1B00" stroke-width="2.5" fill="none" stroke-linecap="round"/>
+        <ellipse cx="50" cy="75" rx="5.5" ry="4.5" fill="#F4607A"/>
+        <path d="M50 72 L50 79" stroke="#D03050" stroke-width="1.5" stroke-linecap="round"/>
+        <path d="M17 52 Q17 26 50 24 Q83 26 83 52 Z" fill="#F5A623"/>
+        <rect x="14" y="49" width="72" height="9" rx="4.5" fill="#E8890C"/>
+        <path d="M23 41 Q36 29 50 27" stroke="rgba(255,255,255,0.55)" stroke-width="3.5" stroke-linecap="round" fill="none"/>
+        <line x1="34" y1="36" x2="32" y2="49" stroke="#CC7700" stroke-width="1.8" opacity="0.5"/>
+        <line x1="50" y1="33" x2="50" y2="49" stroke="#CC7700" stroke-width="1.8" opacity="0.5"/>
+        <line x1="66" y1="36" x2="68" y2="49" stroke="#CC7700" stroke-width="1.8" opacity="0.5"/>
+        <rect x="43" y="56" width="14" height="7" rx="2.5" fill="#CC7700"/>
+      </svg>
+      <div class="gate-app-name">반갑습니다! 🎉</div>
+      <div class="gate-sub">현장에서 불리는 이름을 입력하세요.<br>랭킹에 표시됩니다.</div>
+      <input
+        type="text"
+        id="nicknameInput"
+        class="gate-input"
+        placeholder="예) 장우드, 목수킹, 안전맨"
+        maxlength="10"
+        onkeydown="if(event.key==='Enter') saveNickname()"
+        autocomplete="off"
+      />
+      <button class="gate-btn" onclick="saveNickname()">🪪 등록하기</button>
+      <div class="gate-error" id="nicknameError" style="display:none;">닉네임을 입력해주세요</div>
+    </div>
+  </div>
+
+  <!-- ═══════════════════════════════════════════════════
+       홈 화면 (#page-home)
+  ═══════════════════════════════════════════════════ -->
+  <div id="page-home" class="page active">
+
+    <div class="header">
+      <div class="header-title">
+        <svg class="mascot-icon" width="36" height="36" viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg">
+          <ellipse cx="22" cy="50" rx="13" ry="19" fill="#B8743A" transform="rotate(-12 22 50)"/>
+          <ellipse cx="78" cy="50" rx="13" ry="19" fill="#B8743A" transform="rotate(12 78 50)"/>
+          <ellipse cx="22" cy="52" rx="7.5" ry="13" fill="#E8A07A" transform="rotate(-12 22 52)"/>
+          <ellipse cx="78" cy="52" rx="7.5" ry="13" fill="#E8A07A" transform="rotate(12 78 52)"/>
+          <circle cx="50" cy="58" r="29" fill="#DCA050"/>
+          <ellipse cx="50" cy="67" rx="17" ry="13" fill="#F0C888"/>
+          <circle cx="38" cy="53" r="5.5" fill="#2D1B00"/>
+          <circle cx="62" cy="53" r="5.5" fill="#2D1B00"/>
+          <circle cx="40" cy="51" r="2.2" fill="white"/>
+          <circle cx="64" cy="51" r="2.2" fill="white"/>
+          <ellipse cx="50" cy="64" rx="5.5" ry="4" fill="#2D1B00"/>
+          <path d="M43 71 Q50 77 57 71" stroke="#2D1B00" stroke-width="2.5" fill="none" stroke-linecap="round"/>
+          <ellipse cx="50" cy="75" rx="5.5" ry="4.5" fill="#F4607A"/>
+          <path d="M50 72 L50 79" stroke="#D03050" stroke-width="1.5" stroke-linecap="round"/>
+          <path d="M17 52 Q17 26 50 24 Q83 26 83 52 Z" fill="#F5A623"/>
+          <rect x="14" y="49" width="72" height="9" rx="4.5" fill="#E8890C"/>
+          <path d="M23 41 Q36 29 50 27" stroke="rgba(255,255,255,0.55)" stroke-width="3.5" stroke-linecap="round" fill="none"/>
+          <line x1="34" y1="36" x2="32" y2="49" stroke="#CC7700" stroke-width="1.8" opacity="0.5"/>
+          <line x1="50" y1="33" x2="50" y2="49" stroke="#CC7700" stroke-width="1.8" opacity="0.5"/>
+          <line x1="66" y1="36" x2="68" y2="49" stroke="#CC7700" stroke-width="1.8" opacity="0.5"/>
+          <rect x="43" y="56" width="14" height="7" rx="2.5" fill="#CC7700"/>
+        </svg>
+        현장 안전 지킴멍
+      </div>
+      <button class="btn-settings" onclick="toggleSettings()" aria-label="설정">⚙️</button>
+    </div>
+
+    <div class="scroll-area">
+
+      <!-- 마스코트 웰컴 배너 -->
+      <div class="mascot-welcome">
+        <svg width="72" height="72" viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg">
+          <ellipse cx="22" cy="50" rx="13" ry="19" fill="#B8743A" transform="rotate(-12 22 50)"/>
+          <ellipse cx="78" cy="50" rx="13" ry="19" fill="#B8743A" transform="rotate(12 78 50)"/>
+          <ellipse cx="22" cy="52" rx="7.5" ry="13" fill="#E8A07A" transform="rotate(-12 22 52)"/>
+          <ellipse cx="78" cy="52" rx="7.5" ry="13" fill="#E8A07A" transform="rotate(12 78 52)"/>
+          <circle cx="50" cy="58" r="29" fill="#DCA050"/>
+          <ellipse cx="50" cy="67" rx="17" ry="13" fill="#F0C888"/>
+          <circle cx="38" cy="53" r="5.5" fill="#2D1B00"/>
+          <circle cx="62" cy="53" r="5.5" fill="#2D1B00"/>
+          <circle cx="40" cy="51" r="2.2" fill="white"/>
+          <circle cx="64" cy="51" r="2.2" fill="white"/>
+          <ellipse cx="50" cy="64" rx="5.5" ry="4" fill="#2D1B00"/>
+          <path d="M43 71 Q50 77 57 71" stroke="#2D1B00" stroke-width="2.5" fill="none" stroke-linecap="round"/>
+          <ellipse cx="50" cy="75" rx="5.5" ry="4.5" fill="#F4607A"/>
+          <path d="M50 72 L50 79" stroke="#D03050" stroke-width="1.5" stroke-linecap="round"/>
+          <path d="M17 52 Q17 26 50 24 Q83 26 83 52 Z" fill="#F5A623"/>
+          <rect x="14" y="49" width="72" height="9" rx="4.5" fill="#E8890C"/>
+          <path d="M23 41 Q36 29 50 27" stroke="rgba(255,255,255,0.55)" stroke-width="3.5" stroke-linecap="round" fill="none"/>
+          <line x1="34" y1="36" x2="32" y2="49" stroke="#CC7700" stroke-width="1.8" opacity="0.5"/>
+          <line x1="50" y1="33" x2="50" y2="49" stroke="#CC7700" stroke-width="1.8" opacity="0.5"/>
+          <line x1="66" y1="36" x2="68" y2="49" stroke="#CC7700" stroke-width="1.8" opacity="0.5"/>
+          <rect x="43" y="56" width="14" height="7" rx="2.5" fill="#CC7700"/>
+        </svg>
+        <div class="mascot-text">
+          <div class="mascot-name">안녕하세요, 저는 목수 지킴멍!</div>
+          <div class="mascot-msg">오늘 현장도 안전하게 시작해요.<br>사진 한 장이면 위험을 미리 잡아요 🔨</div>
+        </div>
+      </div>
+
+      <!-- 날씨 위젯 -->
+      <div class="weather-widget" id="weatherWidget">
+        <div class="weather-icon" id="weatherIcon">🌤️</div>
+        <div class="weather-info">
+          <div class="weather-temp" id="weatherTemp">--°C</div>
+          <div class="weather-desc" id="weatherDesc">날씨 불러오는 중...</div>
+          <div class="weather-location" id="weatherLocation">위치 확인 중</div>
+        </div>
+        <div class="weather-badge" id="weatherBadge">
+          현장<br>날씨
+        </div>
+      </div>
+
+      <!-- 내 프로젝트 -->
+      <div class="section-label">📁 내 프로젝트</div>
+
+      <!-- 프로젝트 목록 -->
+      <div id="projectList">
+        <!-- JS로 렌더링 -->
+        <div class="empty-state" id="emptyState">
+          <div class="empty-icon">🏗️</div>
+          <div class="empty-text">저장된 현장이 없어요</div>
+          <div class="empty-sub">아래 버튼으로 오늘 현장을<br>추가해보세요</div>
+        </div>
+      </div>
+
+      <!-- 새 프로젝트 추가 버튼 -->
+      <button class="btn-add-project" onclick="openAddModal()">
+        <span class="plus">+</span>
+        <span>새 현장 추가</span>
+      </button>
+
+      <!-- 랭킹 리더보드 -->
+      <div class="section-label">🏆 안전 챔피언 랭킹</div>
+      <div class="leaderboard-wrap" id="leaderboard">
+        <div class="leaderboard-loading">🔄 랭킹 불러오는 중...</div>
+      </div>
+
+      <!-- 건의사항 -->
+      <div class="section-label">💬 건의사항</div>
+      <div class="suggestion-card">
+        <div class="suggestion-desc">앱 개선 아이디어나 불편한 점을 알려주세요.<br>소중한 의견 하나하나 반영하겠습니다 🙏</div>
+        <textarea
+          id="suggestionText"
+          class="suggestion-textarea"
+          placeholder="예) 특정 장비 추가 요청, 기능 개선 아이디어..."
+          maxlength="500"
+        ></textarea>
+        <div class="suggestion-row">
+          <span class="suggestion-name" id="suggestionNickname">닉네임 로딩 중...</span>
+          <button class="btn-suggestion" onclick="sendSuggestion()">📨 보내기</button>
+        </div>
+      </div>
+
+    </div>
+  </div><!-- /#page-home -->
+
+  <!-- Netlify Forms 인식용 숨김 폼 -->
+  <form name="suggestions" netlify netlify-honeypot="bot-field" hidden>
+    <input name="nickname" />
+    <input name="suggestion" />
+  </form>
+
+
+  <!-- ═══════════════════════════════════════════════════
+       분석 화면 (#page-analysis)
+  ═══════════════════════════════════════════════════ -->
+  <div id="page-analysis" class="page">
+
+    <div class="header">
+      <button class="btn-back" onclick="goHome()">
+        ← <span id="analysisTitle">현장명</span>
+      </button>
+      <div style="width:44px;"></div>
+    </div>
+
+    <div class="scroll-area">
+
+      <!-- 작업 내용 입력 -->
+      <div class="section-label">📋 오늘 작업 내용</div>
+      <textarea
+        id="taskInput"
+        class="task-input"
+        placeholder="예) 석고보드 천장 시공, 경량철골 설치..."
+        rows="4"
+      ></textarea>
+
+      <!-- 장비 선택 -->
+      <div class="section-label">🔧 사용 장비 선택</div>
+      <div class="equipment-grid" id="equipmentGrid">
+        <!-- JS로 렌더링 -->
+      </div>
+
+      <!-- 현장 사진 (필수) -->
+      <div class="section-label">📷 현장 사진 <span style="color:var(--danger);font-size:12px;">필수</span></div>
+      <div class="upload-zone" id="sitePhotoZone" onclick="document.getElementById('sitePhotoInput').click()">
+        <input type="file" id="sitePhotoInput" accept="image/*" capture="environment" onchange="handlePhotoUpload(this,'site')" />
+        <div class="upload-icon">📸</div>
+        <div class="upload-text">사진 선택 / 카메라 촬영</div>
+        <div class="upload-sub">탭하면 카메라가 열려요</div>
+      </div>
+
+      <!-- 도면 업로드 (선택) -->
+      <div class="section-label">📐 도면 업로드 <span style="color:var(--text-sub);font-size:12px;">선택</span></div>
+      <div class="upload-zone" id="blueprintZone" onclick="document.getElementById('blueprintInput').click()">
+        <input type="file" id="blueprintInput" accept="image/*,.pdf,application/pdf" onchange="handlePhotoUpload(this,'blueprint')" />
+        <div class="upload-icon">📐</div>
+        <div class="upload-text">도면 추가 (선택)</div>
+        <div class="upload-sub">JPG · PNG · PDF | SketchUp · CAD 내보내기 지원</div>
+      </div>
+
+      <!-- 분석 버튼 -->
+      <button class="btn-primary" id="btnAnalyze" onclick="runAnalysis()">
+        🔍 안전 분석하기
+      </button>
+
+      <!-- 결과 영역 -->
+      <div class="result-section" id="resultSection">
+        <div class="result-divider">분석 결과</div>
+
+        <div class="result-card danger" id="cardDanger">
+          <div class="result-card-header">
+            <span class="result-card-icon">⚠️</span>
+            <span class="result-card-title">위험 요소</span>
+          </div>
+          <ul class="result-card-body" id="contentDanger"></ul>
+        </div>
+
+        <div class="result-card warn" id="cardWarn">
+          <div class="result-card-header">
+            <span class="result-card-icon">🔧</span>
+            <span class="result-card-title">장비별 주의사항</span>
+          </div>
+          <ul class="result-card-body" id="contentWarn"></ul>
+        </div>
+
+        <div class="result-card safe" id="cardSafe">
+          <div class="result-card-header">
+            <span class="result-card-icon">✅</span>
+            <span class="result-card-title">안전 체크리스트</span>
+          </div>
+          <ul class="result-card-body" id="contentSafe"></ul>
+        </div>
+
+        <div class="result-card info" id="cardInfo">
+          <div class="result-card-header">
+            <span class="result-card-icon">💡</span>
+            <span class="result-card-title">오늘의 작업 팁</span>
+          </div>
+          <ul class="result-card-body" id="contentInfo"></ul>
+        </div>
+
+        <div class="result-card wood" id="cardWood">
+          <div class="result-card-header">
+            <span class="result-card-icon">🪵</span>
+            <span class="result-card-title">시공 조언</span>
+          </div>
+          <ul class="result-card-body" id="contentWood"></ul>
+        </div>
+      </div>
+
+      <!-- 저장 버튼 -->
+      <div class="save-area" id="saveArea">
+        <button class="btn-primary" onclick="saveRecord()" style="background:var(--safe);color:white;">
+          💾 오늘 기록 저장
+        </button>
+        <button class="btn-ghost" onclick="resetAnalysis()">
+          🔄 새로 분석하기
+        </button>
+      </div>
+
+    </div>
+  </div><!-- /#page-analysis -->
+
+
+  <!-- ═══════════════════════════════════════════════════
+       모달: 프로젝트 추가
+  ═══════════════════════════════════════════════════ -->
+  <div class="modal-overlay" id="addModal" onclick="closeAddModal(event)">
+    <div class="modal-sheet" onclick="event.stopPropagation()">
+      <div class="modal-drag"></div>
+      <div class="modal-title">새 현장 추가</div>
+      <div class="form-group">
+        <label class="form-label" for="inputProjectName">현장명</label>
+        <input
+          type="text"
+          id="inputProjectName"
+          class="form-input"
+          placeholder="예) 강남 아파트 301호"
+          maxlength="30"
+        />
+      </div>
+      <div class="form-group">
+        <label class="form-label" for="inputProjectAddr">현장 주소</label>
+        <input
+          type="text"
+          id="inputProjectAddr"
+          class="form-input"
+          placeholder="예) 서울 강남구 역삼동"
+          maxlength="50"
+        />
+      </div>
+      <button class="btn-primary" onclick="addProject()">추가하기</button>
+      <div style="height:12px;"></div>
+      <button class="btn-ghost" onclick="closeAddModal()">취소</button>
+    </div>
+  </div>
+
+
+  <!-- ═══════════════════════════════════════════════════
+       로딩 오버레이
+  ═══════════════════════════════════════════════════ -->
+  <div class="loading-overlay" id="loadingOverlay">
+    <div class="spinner"></div>
+    <div class="loading-text">현장 분석 중...</div>
+    <div class="loading-sub">AI가 사진과 작업 내용을 보고<br>안전 정보를 준비하고 있어요</div>
+  </div>
+
+
+  <!-- ═══════════════════════════════════════════════════
+       설정 바 (API 키)
+  ═══════════════════════════════════════════════════ -->
+  <div class="settings-bar" id="settingsBar">
+    <button class="settings-tab" onclick="toggleSettingsPanel()">
+      <span class="dot" id="apiDot"></span>
+      <span id="apiStatusText">⚙️ API 키 설정</span>
+    </button>
+    <div class="settings-panel" id="settingsPanel">
+      <div class="settings-row">
+        <input
+          type="password"
+          id="apiKeyInput"
+          class="settings-input"
+          placeholder="sk-ant-..."
+        />
+        <button class="btn-save-key" onclick="saveApiKey()">저장</button>
+      </div>
+      <div class="settings-hint">관리자용: API 키를 직접 입력하면 코드 설정보다 우선 적용됩니다.</div>
+      <button class="btn-secondary" style="margin-top:4px;" onclick="lockApp()">🔒 앱 잠금 (로그아웃)</button>
+    </div>
+  </div>
+
+
+  <!-- ═══════════════════════════════════════════════════
+       토스트
+  ═══════════════════════════════════════════════════ -->
+  <div class="toast" id="toast"></div>
+
+</div><!-- /.app -->
+
+
+<!-- ═══════════════════════════════════════════════════════
+     JavaScript
+═══════════════════════════════════════════════════════ -->
+<script>
+
+/* ── 상수 ──────────────────────────────────────────── */
+const STORAGE_KEY   = 'safesite_projects';
+const APIKEY_KEY    = 'safesite_apikey';
+const NICKNAME_KEY  = 'safesite_nickname';
+const WEATHER_APPID = 'f49f1020232b09c0755681e6e92fb8f0';
+
+/* ── 보안 설정 ── 이 두 줄만 바꾸면 됩니다 ────────────── */
+// 배포 환경(Netlify)에서는 API 키가 서버 환경변수에만 저장됩니다.
+// 로컬 테스트 시에만 아래에 직접 입력하거나 설정 패널에서 입력하세요.
+const CLAUDE_API_KEY = '';           // 로컬 테스트용 (배포 시 비워두기)
+const APP_PASSWORD   = 'jangwood99'; // ← 여기서 비밀번호 변경
+/* ─────────────────────────────────────────────────────── */
+
+const EQUIPMENT_LIST = [
+  { id: 'drill',      icon: '🔩', name: '전동드릴' },
+  { id: 'impact',     icon: '🔧', name: '임팩드라이버' },
+  { id: 'circular',   icon: '🪚', name: '원형톱' },
+  { id: 'mitersaw',   icon: '🪚', name: '각도절단기' },
+  { id: 'jigsaw',     icon: '🔧', name: '직소' },
+  { id: 'tablesaw',   icon: '🪚', name: '테이블쏘' },
+  { id: 'grinder',    icon: '⚡', name: '그라인더' },
+  { id: 'router',     icon: '🔩', name: '루터/트리머' },
+  { id: 'planer',     icon: '🪵', name: '전동대패' },
+  { id: 'airtacker',  icon: '📌', name: '에어타카' },
+  { id: 'nailer',     icon: '🔨', name: '못총(프레이밍)' },
+  { id: 'screwgun',   icon: '🪛', name: '스크류건' },
+  { id: 'sander',     icon: '🪵', name: '전동샌더' },
+  { id: 'caulkgun',   icon: '🔫', name: '실리콘건' },
+  { id: 'compressor', icon: '💨', name: '에어컴프레셔' },
+  { id: 'ladder',     icon: '🪜', name: '사다리' },
+  { id: 'scaffold',   icon: '🏗️', name: '작업발판/비계' },
+  { id: 'laser',      icon: '📐', name: '레이저레벨' },
+  { id: 'mokton',     icon: '📏', name: '먹통' },
+  { id: 'hammer',     icon: '🔨', name: '망치' },
+];
+
+/* ── 상태 ──────────────────────────────────────────── */
+let projects        = [];
+let currentProject  = null;
+let selectedEquip   = new Set();
+let sitePhotoB64    = null;
+let blueprintB64    = null;
+let blueprintIsPdf  = false;
+let lastResult      = null;
+
+/* ── 닉네임 & 랭킹 ────────────────────────────────── */
+function initNickname() {
+  if (!localStorage.getItem(NICKNAME_KEY)) {
+    document.getElementById('nicknameGate').classList.remove('hidden');
+  }
+}
+
+function saveNickname() {
+  const val = document.getElementById('nicknameInput').value.trim();
+  if (!val) {
+    document.getElementById('nicknameError').style.display = 'block';
+    return;
+  }
+  document.getElementById('nicknameError').style.display = 'none';
+  localStorage.setItem(NICKNAME_KEY, val);
+  document.getElementById('nicknameGate').classList.add('hidden');
+  loadLeaderboard();
+  updateSuggestionNickname();
+}
+
+async function loadLeaderboard() {
+  const el = document.getElementById('leaderboard');
+  const isLocal = ['localhost', '127.0.0.1'].includes(location.hostname) || location.port !== '';
+  if (isLocal) {
+    el.innerHTML = '<div class="leaderboard-loading">🏗️ 배포 환경에서 랭킹이 활성화됩니다</div>';
+    return;
+  }
+  try {
+    const res = await fetch('/.netlify/functions/leaderboard');
+    if (!res.ok) throw new Error('fetch error');
+    const data = await res.json();
+    renderLeaderboard(data);
+  } catch {
+    el.innerHTML = '<div class="leaderboard-loading">📡 랭킹을 불러오지 못했어요</div>';
+  }
+}
+
+function renderLeaderboard(users) {
+  const el = document.getElementById('leaderboard');
+  const me = localStorage.getItem(NICKNAME_KEY);
+  const medals = ['🥇', '🥈', '🥉'];
+
+  if (!Array.isArray(users) || users.length === 0) {
+    el.innerHTML = '<div class="leaderboard-loading">🏆 아직 기록이 없어요. 첫 번째 챔피언이 되세요!</div>';
+    return;
+  }
+
+  const top10 = users.slice(0, 10);
+  let myRank = users.findIndex(u => u.nickname === me);
+
+  let html = top10.map((u, i) => {
+    const score = (u.analysis_count || 0) * 2 + (u.save_count || 0) * 3;
+    const isMe = u.nickname === me;
+    return `
+      <div class="rank-item${isMe ? ' rank-me' : ''}">
+        <div class="rank-num">${medals[i] !== undefined ? medals[i] : (i + 1)}</div>
+        <div class="rank-name">
+          <strong>${escHtml(u.nickname)}${isMe ? '<span class="rank-me-badge">나</span>' : ''}</strong>
+          <small>분석 ${u.analysis_count || 0}회 &middot; 저장 ${u.save_count || 0}회</small>
+        </div>
+        <div class="rank-score">${score}점</div>
+      </div>`;
+  }).join('');
+
+  // 내가 top10 밖에 있을 경우 별도 표시
+  if (me && myRank >= 10) {
+    const u = users[myRank];
+    const score = (u.analysis_count || 0) * 2 + (u.save_count || 0) * 3;
+    html += `<div class="lb-my-rank">나의 순위: ${myRank + 1}위 &mdash; ${escHtml(u.nickname)} (${score}점)</div>`;
+  }
+
+  el.innerHTML = html;
+}
+
+function updateSuggestionNickname() {
+  const el = document.getElementById('suggestionNickname');
+  if (!el) return;
+  const nick = localStorage.getItem(NICKNAME_KEY);
+  el.textContent = nick ? `✍️ ${nick}` : '익명';
+}
+
+async function sendSuggestion() {
+  const text = document.getElementById('suggestionText').value.trim();
+  if (!text) { showToast('건의 내용을 입력해주세요 ✏️'); return; }
+
+  const nickname = localStorage.getItem(NICKNAME_KEY) || '익명';
+  const btn = document.querySelector('.btn-suggestion');
+  btn.disabled = true;
+  btn.textContent = '전송 중...';
+
+  try {
+    const isLocal = ['localhost', '127.0.0.1'].includes(location.hostname) || location.port !== '';
+    if (isLocal) {
+      // 로컬에서는 toast만 표시
+      await new Promise(r => setTimeout(r, 500));
+    } else {
+      await fetch('/', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+        body: new URLSearchParams({
+          'form-name': 'suggestions',
+          'nickname': nickname,
+          'suggestion': text
+        }).toString()
+      });
+    }
+    document.getElementById('suggestionText').value = '';
+    showToast('건의사항이 전달됐어요! 감사합니다 🙏');
+  } catch {
+    showToast('전송 실패, 잠시 후 다시 시도해주세요');
+  } finally {
+    btn.disabled = false;
+    btn.textContent = '📨 보내기';
+  }
+}
+
+async function updateUserStats(action) {
+  const nickname = localStorage.getItem(NICKNAME_KEY);
+  if (!nickname) return;
+  const isLocal = ['localhost', '127.0.0.1'].includes(location.hostname) || location.port !== '';
+  if (isLocal) return;
+  try {
+    const res = await fetch('/.netlify/functions/leaderboard', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ nickname, action })
+    });
+    if (res.ok) {
+      const data = await res.json();
+      renderLeaderboard(data);
+    }
+  } catch { /* 네트워크 오류 시 무시 */ }
+}
+
+/* ── 비밀번호 게이트 ───────────────────────────────── */
+function checkPassword() {
+  const input = document.getElementById('gateInput').value;
+  const errorEl = document.getElementById('gateError');
+  if (input === APP_PASSWORD) {
+    sessionStorage.setItem('safesite_unlocked', '1');
+    document.getElementById('gate').classList.add('hidden');
+    errorEl.style.display = 'none';
+    initNickname(); // 닉네임 미등록 시 닉네임 게이트 표시
+  } else {
+    const card = document.getElementById('gateCard');
+    card.classList.remove('shake');
+    void card.offsetWidth; // reflow to restart animation
+    card.classList.add('shake');
+    errorEl.style.display = 'block';
+    document.getElementById('gateInput').value = '';
+  }
+}
+
+function lockApp() {
+  sessionStorage.removeItem('safesite_unlocked');
+  document.getElementById('gate').classList.remove('hidden');
+  document.getElementById('gateInput').value = '';
+  document.getElementById('gateError').style.display = 'none';
+  toggleSettingsPanel(false);
+  goHome();
+}
+
+function initGate() {
+  if (sessionStorage.getItem('safesite_unlocked') === '1') {
+    document.getElementById('gate').classList.add('hidden');
+    initNickname(); // 이미 로그인된 상태에서 닉네임 미등록 시 팝업
+  }
+}
+
+/* ── 초기화 ────────────────────────────────────────── */
+(function init() {
+  initGate();
+  loadProjects();
+  renderProjectList();
+  renderEquipmentGrid();
+  loadApiKeyUI();
+  loadWeather();
+  loadLeaderboard();
+  updateSuggestionNickname();
+})();
+
+/* ── localStorage ──────────────────────────────────── */
+function loadProjects() {
+  try { projects = JSON.parse(localStorage.getItem(STORAGE_KEY)) || []; }
+  catch { projects = []; }
+}
+function saveProjects() {
+  localStorage.setItem(STORAGE_KEY, JSON.stringify(projects));
+}
+
+/* ── 날씨 ──────────────────────────────────────────── */
+function loadWeather() {
+  if (!WEATHER_APPID) {
+    document.getElementById('weatherTemp').textContent = 'API 키 필요';
+    document.getElementById('weatherDesc').textContent = 'WEATHER_APPID 설정 필요';
+    return;
+  }
+  if (!navigator.geolocation) {
+    document.getElementById('weatherDesc').textContent = '위치 권한 없음';
+    return;
+  }
+  navigator.geolocation.getCurrentPosition(pos => {
+    const { latitude: lat, longitude: lon } = pos.coords;
+    fetch(`https://api.openweathermap.org/data/2.5/weather?lat=${lat}&lon=${lon}&appid=${WEATHER_APPID}&units=metric&lang=kr`)
+      .then(r => r.json())
+      .then(d => {
+        const temp = Math.round(d.main.temp);
+        const desc = d.weather[0].description;
+        const city = d.name;
+        const icon = getWeatherEmoji(d.weather[0].id);
+        document.getElementById('weatherIcon').textContent = icon;
+        document.getElementById('weatherTemp').textContent = `${temp}°C`;
+        document.getElementById('weatherDesc').textContent = desc;
+        document.getElementById('weatherLocation').textContent = city;
+        // 외부 현장 경고
+        if (d.weather[0].id >= 200 && d.weather[0].id < 700) {
+          document.getElementById('weatherBadge').innerHTML = '⚠️<br>악천후';
+          document.getElementById('weatherBadge').style.borderColor = 'var(--danger)';
+          document.getElementById('weatherBadge').style.color = 'var(--danger)';
+        }
+      })
+      .catch(() => {
+        document.getElementById('weatherDesc').textContent = '날씨 불러오기 실패';
+      });
+  }, () => {
+    document.getElementById('weatherDesc').textContent = '위치 권한 거부됨';
+  });
+}
+
+function getWeatherEmoji(id) {
+  if (id >= 200 && id < 300) return '⛈️';
+  if (id >= 300 && id < 400) return '🌦️';
+  if (id >= 500 && id < 600) return '🌧️';
+  if (id >= 600 && id < 700) return '❄️';
+  if (id >= 700 && id < 800) return '🌫️';
+  if (id === 800)             return '☀️';
+  if (id > 800)               return '⛅';
+  return '🌤️';
+}
+
+/* ── 프로젝트 목록 렌더 ────────────────────────────── */
+function renderProjectList() {
+  const list = document.getElementById('projectList');
+  const empty = document.getElementById('emptyState');
+
+  // 기존 카드 제거 (empty-state 제외)
+  Array.from(list.children).forEach(c => {
+    if (c.id !== 'emptyState') c.remove();
+  });
+
+  if (projects.length === 0) {
+    empty.style.display = 'flex';
+    return;
+  }
+  empty.style.display = 'none';
+
+  projects.forEach((p, i) => {
+    const last = p.records && p.records.length > 0
+      ? p.records[p.records.length - 1].date + ' · ' + (p.records[p.records.length - 1].task.slice(0,12) || '기록 있음')
+      : p.createdAt + ' · 분석 기록 없음';
+
+    const btn = document.createElement('button');
+    btn.className = 'project-card';
+    btn.style.marginBottom = '10px';
+    btn.innerHTML = `
+      <div class="project-card-icon">${i % 2 === 0 ? '🏠' : '🏢'}</div>
+      <div class="project-card-body">
+        <div class="project-card-name">${escHtml(p.name)}</div>
+        <div class="project-card-meta">${escHtml(last)}</div>
+      </div>
+      <div class="project-card-arrow">›</div>
+    `;
+    btn.onclick = () => openProject(p.id);
+    list.insertBefore(btn, empty);
+  });
+}
+
+/* ── 프로젝트 추가 ─────────────────────────────────── */
+function openAddModal() {
+  document.getElementById('addModal').classList.add('open');
+  setTimeout(() => document.getElementById('inputProjectName').focus(), 300);
+}
+function closeAddModal(e) {
+  if (e && e.target !== document.getElementById('addModal')) return;
+  document.getElementById('addModal').classList.remove('open');
+  document.getElementById('inputProjectName').value = '';
+  document.getElementById('inputProjectAddr').value = '';
+}
+function addProject() {
+  const name = document.getElementById('inputProjectName').value.trim();
+  const addr = document.getElementById('inputProjectAddr').value.trim();
+  if (!name) { showToast('현장명을 입력해주세요'); return; }
+  const p = {
+    id: Date.now(),
+    name,
+    address: addr,
+    createdAt: today(),
+    records: []
+  };
+  projects.unshift(p);
+  saveProjects();
+  renderProjectList();
+  document.getElementById('addModal').classList.remove('open');
+  document.getElementById('inputProjectName').value = '';
+  document.getElementById('inputProjectAddr').value = '';
+  showToast('현장이 추가됐어요 ✅');
+  openProject(p.id);
+}
+
+/* ── 분석 화면 이동 ────────────────────────────────── */
+function openProject(id) {
+  currentProject = projects.find(p => p.id === id);
+  if (!currentProject) return;
+  document.getElementById('analysisTitle').textContent = currentProject.name;
+  resetAnalysis();
+  showPage('page-analysis');
+}
+function goHome() {
+  showPage('page-home');
+}
+function showPage(id) {
+  document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+  window.scrollTo(0, 0);
+}
+
+/* ── 장비 그리드 ───────────────────────────────────── */
+function renderEquipmentGrid() {
+  const grid = document.getElementById('equipmentGrid');
+  grid.innerHTML = '';
+  EQUIPMENT_LIST.forEach(eq => {
+    const div = document.createElement('div');
+    div.className = 'equipment-item';
+    div.dataset.id = eq.id;
+    div.innerHTML = `<div class="eq-icon">${eq.icon}</div><div class="eq-name">${eq.name}</div>`;
+    div.onclick = () => toggleEquip(eq.id, div);
+    grid.appendChild(div);
+  });
+}
+function toggleEquip(id, el) {
+  if (selectedEquip.has(id)) {
+    selectedEquip.delete(id);
+    el.classList.remove('selected');
+  } else {
+    selectedEquip.add(id);
+    el.classList.add('selected');
+  }
+}
+
+/* ── 사진 업로드 ───────────────────────────────────── */
+function handlePhotoUpload(input, type) {
+  const file = input.files[0];
+  if (!file) return;
+  const isPdf = file.type === 'application/pdf' || file.name.toLowerCase().endsWith('.pdf');
+  const reader = new FileReader();
+
+  if (type === 'blueprint' && isPdf) {
+    reader.onload = e => {
+      const b64 = e.target.result.split(',')[1];
+      blueprintB64   = b64;
+      blueprintIsPdf = true;
+      const zone = document.getElementById('blueprintZone');
+      zone.classList.add('has-image');
+      zone.innerHTML = `
+        <div class="upload-icon">📋</div>
+        <div class="upload-text" style="color:var(--safe)">PDF 도면 업로드 완료</div>
+        <div class="upload-sub">${file.name}</div>
+        <div class="upload-check">✓</div>
+        <input type="file" id="blueprintInput"
+          accept="image/*,.pdf,application/pdf"
+          onchange="handlePhotoUpload(this,'blueprint')" />
+      `;
+    };
+    reader.readAsDataURL(file);
+    return;
+  }
+
+  reader.onload = e => {
+    resizeImage(e.target.result, 1024, b64 => {
+      const zone = document.getElementById(type === 'site' ? 'sitePhotoZone' : 'blueprintZone');
+      zone.classList.add('has-image');
+      zone.innerHTML = `
+        <img class="upload-preview" src="${b64}" alt="업로드된 사진"/>
+        <div class="upload-check">✓</div>
+        <input type="file" id="${type === 'site' ? 'sitePhotoInput' : 'blueprintInput'}"
+          accept="image/*" ${type === 'site' ? 'capture="environment"' : ''}
+          onchange="handlePhotoUpload(this,'${type}')" />
+      `;
+      if (type === 'site') sitePhotoB64 = b64.split(',')[1];
+      else { blueprintB64 = b64.split(',')[1]; blueprintIsPdf = false; }
+    });
+  };
+  reader.readAsDataURL(file);
+}
+
+function resizeImage(dataUrl, maxSize, callback) {
+  const img = new Image();
+  img.onload = () => {
+    let w = img.width, h = img.height;
+    if (w > maxSize || h > maxSize) {
+      if (w > h) { h = Math.round(h * maxSize / w); w = maxSize; }
+      else       { w = Math.round(w * maxSize / h); h = maxSize; }
+    }
+    const canvas = document.createElement('canvas');
+    canvas.width = w; canvas.height = h;
+    canvas.getContext('2d').drawImage(img, 0, 0, w, h);
+    callback(canvas.toDataURL('image/jpeg', 0.85));
+  };
+  img.src = dataUrl;
+}
+
+/* ── Claude API 분석 ───────────────────────────────── */
+async function runAnalysis() {
+  if (!sitePhotoB64) { showToast('현장 사진을 먼저 올려주세요 📸'); return; }
+
+  const task = document.getElementById('taskInput').value.trim() || '(작업 내용 미입력)';
+  const equipList = EQUIPMENT_LIST.filter(e => selectedEquip.has(e.id)).map(e => e.name);
+  const equipStr = equipList.length > 0 ? equipList.join(', ') : '없음';
+
+  const prompt = `[오늘 작업 내용]\n${task}\n\n[오늘 사용할 장비]\n${equipStr}\n\n위 내용과 첨부된 현장 사진${blueprintB64 ? '(및 도면)' : ''}을 바탕으로 아래 형식으로 분석해주세요:\n\n**⚠️ 위험 요소** (2~3개, 이 현장에서 실제로 조심해야 할 것)\n**🔧 장비별 주의사항** (선택한 장비 각각의 핵심 안전 포인트 1줄씩)\n**✅ 안전 체크리스트** (작업 전 반드시 확인할 것 3~4개)\n**💡 오늘의 작업 팁** (더 잘하기 위한 실용 팁 2~3개)\n**🪵 시공 조언** (이 작업을 더 잘하기 위한 실전 기술 노하우 2~3개, 선배가 알려주는 품질 높이는 비법)\n\n각 항목은 한 줄로 간결하게. 현장 경험자가 말하듯 자연스럽게. 마지막 섹션 이후 인사말 없이 바로 끝내주세요.${blueprintB64 ? '\n도면이 첨부됐으니 구조·공정 특이사항도 반영해주세요.' : ''}`;
+
+  const content = [];
+  content.push({ type: 'image', source: { type: 'base64', media_type: 'image/jpeg', data: sitePhotoB64 } });
+  if (blueprintB64) {
+    if (blueprintIsPdf) {
+      content.push({ type: 'document', source: { type: 'base64', media_type: 'application/pdf', data: blueprintB64 } });
+    } else {
+      content.push({ type: 'image', source: { type: 'base64', media_type: 'image/jpeg', data: blueprintB64 } });
+    }
+  }
+  content.push({ type: 'text', text: prompt });
+
+  const requestBody = {
+    model: 'claude-haiku-4-5-20251001',
+    max_tokens: 1024,
+    system: '당신은 30년 경력의 인테리어 내장 목수 안전 전문가입니다.\n현장 사진과 오늘의 작업 내용을 보고, 실질적으로 도움이 되는 안전 정보를 제공합니다.\n현장 경험에서 나온 구체적인 조언을 짧고 명확하게 전달하세요.',
+    messages: [{ role: 'user', content }]
+  };
+
+  showLoading(true);
+  try {
+    // 로컬 환경에서는 직접 호출, Netlify 배포 시 프록시 사용
+    const isLocal = ['localhost', '127.0.0.1'].includes(location.hostname) || location.port !== '';
+    let res;
+
+    if (isLocal) {
+      const apiKey = localStorage.getItem(APIKEY_KEY) || CLAUDE_API_KEY;
+      if (!apiKey) { showToast('API 키를 먼저 입력해주세요 ⚙️'); toggleSettingsPanel(true); showLoading(false); return; }
+      res = await fetch('https://api.anthropic.com/v1/messages', {
+        method: 'POST',
+        headers: {
+          'x-api-key': apiKey,
+          'anthropic-version': '2023-06-01',
+          'content-type': 'application/json',
+          'anthropic-dangerous-direct-browser-access': 'true'
+        },
+        body: JSON.stringify(requestBody)
+      });
+    } else {
+      // Netlify 배포: 서버 프록시 사용 (API 키 노출 없음)
+      res = await fetch('/.netlify/functions/analyze', {
+        method: 'POST',
+        headers: { 'content-type': 'application/json' },
+        body: JSON.stringify(requestBody)
+      });
+    }
+
+    if (!res.ok) {
+      const err = await res.json().catch(() => ({}));
+      throw new Error(err.error?.message || `HTTP ${res.status}`);
+    }
+    const data = await res.json();
+    lastResult = data.content[0].text;
+    renderResult(lastResult);
+    updateUserStats('analyze'); // 분석 횟수 통계 업데이트
+  } catch (e) {
+    showToast('분석 실패: ' + e.message);
+  } finally {
+    showLoading(false);
+  }
+}
+
+/* ── 결과 파싱 & 렌더 ──────────────────────────────── */
+function renderResult(text) {
+  const sections = {
+    danger: extractSection(text, '위험 요소'),
+    warn:   extractSection(text, '장비별 주의사항'),
+    safe:   extractSection(text, '안전 체크리스트'),
+    info:   extractSection(text, '작업 팁'),
+    wood:   extractSection(text, '시공 조언'),
+  };
+  ['danger','warn','safe','info','wood'].forEach(key => {
+    const el = document.getElementById('content' + cap(key));
+    el.innerHTML = sections[key].map(l => `<li>${escHtml(l)}</li>`).join('');
+  });
+  document.getElementById('resultSection').classList.add('visible');
+  document.getElementById('saveArea').classList.add('visible');
+  document.getElementById('resultSection').scrollIntoView({ behavior: 'smooth', block: 'start' });
+}
+
+function extractSection(text, header) {
+  // 줄 시작의 **섹션제목** 에서만 멈추도록 \n** 기준으로 구분
+  const re = new RegExp(`\\*\\*[^*]*${header}[^*]*\\*\\*([\\s\\S]*?)(?=\\n\\*\\*|$)`, 'i');
+  const m = text.match(re);
+  if (!m) return ['(분석 결과 없음)'];
+  return m[1].split('\n')
+    .map(l => l.replace(/^[-•*·]\s*/, '').trim())
+    .map(l => l.replace(/\*\*([^*]+)\*\*/g, '$1')) // 인라인 볼드 제거
+    .filter(l => l.length > 2)
+    .filter(l => !/되세요|하세요!|수고|파이팅|안전한 하루/.test(l)); // 인사말 제거
+}
+
+/* ── 기록 저장 ─────────────────────────────────────── */
+function saveRecord() {
+  if (!currentProject || !lastResult) return;
+  const task = document.getElementById('taskInput').value.trim();
+  const equipList = EQUIPMENT_LIST.filter(e => selectedEquip.has(e.id)).map(e => e.name);
+  currentProject.records.push({
+    date: today(),
+    task,
+    equipment: equipList,
+    result: lastResult
+  });
+  saveProjects();
+  updateUserStats('save'); // 저장 횟수 통계 업데이트
+  showToast('오늘 기록이 저장됐어요 💾');
+}
+
+function resetAnalysis() {
+  document.getElementById('taskInput').value = '';
+  selectedEquip.clear();
+  document.querySelectorAll('.equipment-item').forEach(el => el.classList.remove('selected'));
+  sitePhotoB64   = null;
+  blueprintB64   = null;
+  blueprintIsPdf = false;
+  lastResult     = null;
+  // 업로드존 초기화
+  resetUploadZone('sitePhotoZone',   'sitePhotoInput',  'site');
+  resetUploadZone('blueprintZone',   'blueprintInput',  'blueprint');
+  document.getElementById('resultSection').classList.remove('visible');
+  document.getElementById('saveArea').classList.remove('visible');
+}
+
+function resetUploadZone(zoneId, inputId, type) {
+  const zone = document.getElementById(zoneId);
+  const isCapture = type === 'site';
+  zone.className = 'upload-zone';
+  zone.innerHTML = `
+    <input type="file" id="${inputId}"
+      accept="${isCapture ? 'image/*' : 'image/*,.pdf,application/pdf'}"
+      ${isCapture ? 'capture="environment"' : ''}
+      onchange="handlePhotoUpload(this,'${type}')" />
+    <div class="upload-icon">${type === 'site' ? '📸' : '📐'}</div>
+    <div class="upload-text">${type === 'site' ? '사진 선택 / 카메라 촬영' : '도면 추가 (선택)'}</div>
+    <div class="upload-sub">${type === 'site' ? '탭하면 카메라가 열려요' : 'JPG · PNG · PDF | SketchUp · CAD 내보내기 지원'}</div>
+  `;
+  zone.onclick = () => document.getElementById(inputId).click();
+}
+
+/* ── 설정 패널 ─────────────────────────────────────── */
+function toggleSettings() {
+  toggleSettingsPanel();
+}
+function toggleSettingsPanel(forceOpen) {
+  const panel = document.getElementById('settingsPanel');
+  const isOpen = panel.classList.contains('open');
+  if (forceOpen === true || !isOpen) panel.classList.add('open');
+  else panel.classList.remove('open');
+}
+function loadApiKeyUI() {
+  const key = localStorage.getItem(APIKEY_KEY);
+  const dot  = document.getElementById('apiDot');
+  const txt  = document.getElementById('apiStatusText');
+  if (key) {
+    dot.classList.add('ok');
+    txt.textContent = '⚙️ API 키 연결됨';
+    document.getElementById('apiKeyInput').value = key;
+  } else {
+    dot.classList.remove('ok');
+    txt.textContent = '⚙️ API 키 설정';
+  }
+}
+function saveApiKey() {
+  const key = document.getElementById('apiKeyInput').value.trim();
+  if (!key) { showToast('API 키를 입력해주세요'); return; }
+  localStorage.setItem(APIKEY_KEY, key);
+  loadApiKeyUI();
+  document.getElementById('settingsPanel').classList.remove('open');
+  showToast('API 키가 저장됐어요 ✅');
+}
+
+/* ── 유틸 ──────────────────────────────────────────── */
+function showLoading(on) {
+  document.getElementById('loadingOverlay').classList.toggle('active', on);
+}
+function showToast(msg, duration = 2500) {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  setTimeout(() => t.classList.remove('show'), duration);
+}
+function today() {
+  return new Date().toISOString().slice(0, 10);
+}
+function escHtml(s) {
+  return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+}
+function cap(s) {
+  return s.charAt(0).toUpperCase() + s.slice(1);
+}
+
+</script>
+</body>
+</html>
